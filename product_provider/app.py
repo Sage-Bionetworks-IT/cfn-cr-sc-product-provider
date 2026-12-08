@@ -5,7 +5,7 @@ import os
 import re
 
 from crhelper import CfnResource
-from semver import VersionInfo
+from semver import Version
 
 helper = CfnResource(
   json_logging=False, log_level='DEBUG', boto_level='CRITICAL')
@@ -76,11 +76,11 @@ def get_latest_provisioning_artifact(provisioning_artifacts):
   for provisioning_artifact in provisioning_artifacts:
     versions.append(provisioning_artifact['Name'])
 
-  latest_version = max(versions, key=VersionInfo.parse)
+  latest_version = max(versions, key=Version.parse)
   log.debug(f"latest version: {latest_version}")
 
   for provisioning_artifact in provisioning_artifacts:
-    if VersionInfo.parse(latest_version) == VersionInfo.parse(provisioning_artifact['Name']):
+    if Version.parse(latest_version) == Version.parse(provisioning_artifact['Name']):
       return provisioning_artifact
 
 
@@ -103,7 +103,7 @@ def get_provisioning_artifacts(product_info):
   for summary in summaries:
     # remove `v` from the name to get semver
     semantic_version = summary['Name'][1:]
-    if not VersionInfo.isvalid(semantic_version):
+    if not Version.is_valid(semantic_version):
       raise ValueError(f"invalid semantic version: {semantic_version}")
 
     artifact = {
